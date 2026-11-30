@@ -25,9 +25,13 @@
 
 static u32 wait_any_key_pressed()
 {
-	u32 pad;
-	while (~HID_PAD & BUTTON_NONE) ARM_WFI();
-	while (!((pad = ~HID_PAD) & BUTTON_NONE)) ARM_WFI();
+	u32 ogpad, pad;
+	ogpad = ~HID_PAD;
+	do {
+		pad = ~HID_PAD;
+		pad &= ogpad ^ pad;
+		ARM_WFI();
+	} while (!pad);
 	return pad;
 }
 

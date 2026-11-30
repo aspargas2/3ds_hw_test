@@ -19,9 +19,12 @@
 
 static u32 wait_any_key_pressed()
 {
-	u32 pad;
-	while (~HID_PAD & BUTTON_NONE);
-	while (!((pad = ~HID_PAD) & BUTTON_NONE));
+	u32 ogpad, pad;
+	ogpad = ~HID_PAD;
+	do {
+		pad = ~HID_PAD;
+		pad &= ogpad ^ pad;
+	} while (!pad);
 	return pad;
 }
 
